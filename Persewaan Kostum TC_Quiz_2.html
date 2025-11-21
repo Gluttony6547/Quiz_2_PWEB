@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Persewaan Kostum TC — Mini CRUD App (Enhanced)</title>
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--muted:#94a3b8;--accent:#06b6d4;--success:#10b981;--danger:#ef4444;--warning:#f59e0b}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;margin:0;background:linear-gradient(180deg,#071027 0%, #071829 100%);color:#e6eef6;min-height:100vh}
+    header{padding:20px 28px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;gap:16px}
+    header h1{font-size:18px;margin:0}
+    .wrap{display:grid;grid-template-columns:260px 1fr;gap:20px;padding:22px}
+    nav{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;height:fit-content;position:sticky;top:22px}
+    nav button{display:block;width:100%;text-align:left;padding:10px;border:0;background:none;color:var(--muted);margin-bottom:6px;border-radius:6px;cursor:pointer;transition:all 0.2s}
+    nav button:hover{background:rgba(255,255,255,0.05)}
+    nav button.active{background:rgba(255,255,255,0.06);color:white;font-weight:500}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:10px;margin-bottom:16px}
+    .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+    .toolbar input,.toolbar select{padding:8px 12px;border-radius:8px;border:0;background:rgba(255,255,255,0.03);color:inherit;font-size:13px}
+    .toolbar input:focus,.toolbar select:focus{outline:2px solid var(--accent);outline-offset:2px}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03);font-size:13px}
+    th{font-weight:600;color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:0.5px}
+    tbody tr{transition:background 0.2s}
+    tbody tr:hover{background:rgba(255,255,255,0.02)}
+    .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.2s;white-space:nowrap}
+    .btn:disabled{opacity:0.5;cursor:not-allowed}
+    .btn.primary{background:var(--accent);color:#042029}
+    .btn.primary:hover:not(:disabled){background:#0891b2;transform:translateY(-1px)}
+    .btn.success{background:var(--success);color:white}
+    .btn.danger{background:var(--danger);color:white}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.1);color:inherit}
+    .btn.ghost:hover{background:rgba(255,255,255,0.05)}
+    .btn.small{padding:4px 8px;font-size:12px}
+    form{background:rgba(255,255,255,0.03);padding:16px;border-radius:8px;margin-top:12px;border:1px solid rgba(255,255,255,0.05)}
+    form .row{display:flex;gap:8px;margin-top:8px}
+    form input,form select,form textarea{flex:1;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);background:rgba(255,255,255,0.02);color:inherit;font-size:13px}
+    form input:focus,form select:focus,form textarea:focus{outline:2px solid var(--accent);outline-offset:2px;background:rgba(255,255,255,0.04)}
+    form label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+    .small{font-size:12px;color:var(--muted)}
+    footer{padding:12px;text-align:center;color:var(--muted);margin-top:40px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.06);font-size:11px;font-weight:500}
+    .pill.success{background:rgba(16,185,129,0.2);color:var(--success)}
+    .pill.warning{background:rgba(245,158,11,0.2);color:var(--warning)}
+    .pill.danger{background:rgba(239,68,68,0.2);color:var(--danger)}
+    .toast{position:fixed;top:20px;right:20px;background:rgba(255,255,255,0.95);color:#0f172a;padding:12px 20px;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,0.3);z-index:9999;animation:slideIn 0.3s ease;max-width:300px;border-left:4px solid var(--accent)}
+    .toast.success{border-left-color:var(--success)}
+    .toast.error{border-left-color:var(--danger)}
+    .toast.warning{border-left-color:var(--warning)}
+    @keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
+    .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty-state svg{width:64px;height:64px;margin-bottom:16px;opacity:0.3}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+    .stat-card{background:rgba(255,255,255,0.02);padding:16px;border-radius:8px;border:1px solid rgba(255,255,255,0.05)}
+    .stat-card .label{font-size:12px;color:var(--muted);margin-bottom:4px}
+    .stat-card .value{font-size:24px;font-weight:700;color:var(--accent)}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+    .badge.low{background:rgba(239,68,68,0.2);color:var(--danger)}
+    .badge.medium{background:rgba(245,158,11,0.2);color:var(--warning)}
+    .badge.high{background:rgba(16,185,129,0.2);color:var(--success)}
+    @media (max-width:800px){
+      .wrap{grid-template-columns:1fr}
+      nav{display:flex;overflow:auto;position:static}
+      .toolbar{flex-direction:column;align-items:stretch}
+      .grid2{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><rect width='36' height='36' rx='6' fill='%2306b6d4'/><path d='M18 10L12 16L18 22M24 10L18 16L24 22' stroke='white' stroke-width='2' fill='none'/></svg>" alt="logo" style="width:36px;height:36px;border-radius:6px"/>
+    <div>
+      <h1>Persewaan Kostum TC</h1>
+      
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav class="card">
+      <button data-view="users" class="active">👤 Users</button>
+      <button data-view="events">📅 Events</button>
+      <button data-view="costumes">👗 Costumes</button>
+      <button data-view="bookings">📋 Bookings</button>
+      <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0">
+      <div class="small" style="padding:8px">
+        <strong>Features:</strong><br>
+        • Full CRUD operations<br>
+        • Import/Export JSON<br>
+        • Search & Filter<br>
+        • Stock validation<br>
+        • Visual feedback
+      </div>
+    </nav>
+
+    <main>
+      <div id="app"></div>
+    </main>
+  </div>
+
+  <footer class="small">Persewaan Kostum TC - Quiz 2 WebPro with CRUD implemented feature with >=8 CRUD feature</footer>
+
+<script>
+// Enhanced SPA with better validation, notifications, and user experience
+const STORE_PREFIX = 'costume_tc_v2:';
+const RESOURCES = ['users','events','costumes','bookings'];
+
+function lsKey(res){return STORE_PREFIX+res}
+function load(res){try{return JSON.parse(localStorage.getItem(lsKey(res)))||[];}catch(e){return []}}
+function save(res,arr){localStorage.setItem(lsKey(res),JSON.stringify(arr))}
+function uid(prefix='id'){return prefix+Date.now()+Math.random().toString(36).slice(2,9)}
+
+// Toast notification system
+function showToast(message, type='success'){
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(()=>{toast.style.animation='slideIn 0.3s ease reverse';setTimeout(()=>toast.remove(),300)},3000);
+}
+
+// Boot sample data if empty
+function seed(){
+  if(load('users').length===0){
+    save('users',[
+      {id:uid('u'),name:'Alya Nurhaliza',age:11,role:'participant',email:'alya@example.com'},
+      {id:uid('u'),name:'Bima Sakti',age:12,role:'participant',email:'bima@example.com'},
+      {id:uid('u'),name:'Citra Dewi',age:25,role:'staff',email:'citra@tc.com'}
+    ])
+  }
+  if(load('events').length===0){
+    save('events',[
+      {id:uid('e'),title:'Fashion Show Mini 2025',date:'2025-12-20',desc:'Children fashion show event',venue:'TC Hall A'},
+      {id:uid('e'),title:'Cosplay Competition',date:'2025-12-25',desc:'Anime cosplay contest',venue:'TC Main Stage'}
+    ])
+  }
+  if(load('costumes').length===0){
+    save('costumes',[
+      {id:uid('c'),name:'Princess Elsa Dress',size:'M',stock:5,price:150000},
+      {id:uid('c'),name:'Knight Armor Set',size:'L',stock:3,price:200000},
+      {id:uid('c'),name:'Superhero Cape',size:'S',stock:8,price:100000},
+      {id:uid('c'),name:'Traditional Kebaya',size:'M',stock:2,price:175000}
+    ])
+  }
+  if(load('bookings').length===0){
+    const users = load('users');
+    const events = load('events');
+    const costumes = load('costumes');
+    if(users[0] && events[0] && costumes[0]){
+      save('bookings',[
+        {id:uid('b'),user_id:users[0].id,event_id:events[0].id,costume_id:costumes[0].id,booking_date:new Date().toISOString().split('T')[0],status:'confirmed'}
+      ])
+    }
+  }
+}
+seed()
+
+// Helper functions
+function el(tag,attrs={},inner=''){
+  const e=document.createElement(tag);
+  for(const k in attrs){
+    if(k==='class')e.className=attrs[k];
+    else if(k==='html')e.innerHTML=attrs[k];
+    else e.setAttribute(k,attrs[k])
+  }
+  if(inner) e.innerHTML=inner;
+  return e
+}
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]))
+}
+
+// Main render function
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  const view = document.querySelector('nav button.active').dataset.view;
+  if(view==='users') renderUsers(app);
+  if(view==='events') renderEvents(app);
+  if(view==='costumes') renderCostumes(app);
+  if(view==='bookings') renderBookings(app);
+}
+
+// Generic table builder
+function buildTable(columns, rows, actions, customRender={}){
+  if(rows.length === 0){
+    return el('div',{class:'empty-state',html:`
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <div><strong>Tidak ada data</strong></div>
+      <div class="small">Klik tombol Create untuk menambahkan data baru</div>
+    `})
+  }
+  
+  const table = el('table');
+  const thead = el('thead');
+  const trh = el('tr');
+  columns.forEach(c=>trh.appendChild(el('th',{},c)));
+  if(actions) trh.appendChild(el('th',{},'Actions'));
+  thead.appendChild(trh); 
+  table.appendChild(thead);
+  
+  const tbody = el('tbody');
+  rows.forEach(row=>{
+    const tr = el('tr');
+    columns.forEach(col=>{
+      const key = col.toLowerCase().replace(/ /g,'_');
+      const td = el('td');
+      if(customRender[key]){
+        td.innerHTML = customRender[key](row);
+      } else {
+        td.textContent = row[key]!==undefined?String(row[key]):'';
+      }
+      tr.appendChild(td);
+    });
+    if(actions){
+      const td = el('td');
+      td.style.whiteSpace = 'nowrap';
+      actions.forEach(a=>{
+        const b = el('button',{class:`btn small ${a.class||'ghost'}`,title:a.label},a.label);
+        b.onclick = ()=>a.onClick(row);
+        td.appendChild(b);
+      });
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  return table;
+}
+
+// USERS view with enhanced features
+function renderUsers(container){
+  const card = el('div',{class:'card'});
+  let rows = load('users');
+  
+  // Stats
+  const stats = el('div',{class:'stats'});
+  stats.innerHTML = `
+    <div class="stat-card"><div class="label">Total Users</div><div class="value">${rows.length}</div></div>
+    <div class="stat-card"><div class="label">Participants</div><div class="value">${rows.filter(u=>u.role==='participant').length}</div></div>
+    <div class="stat-card"><div class="label">Staff</div><div class="value">${rows.filter(u=>u.role==='staff').length}</div></div>
+  `;
+  card.appendChild(stats);
+  
+  const header = el('div',{class:'toolbar'});
+  const createBtn = el('button',{class:'btn primary'},'➕ Create User');
+  const search = el('input',{placeholder:'🔍 Search by name or email...'});
+  const roleFilter = el('select');
+  roleFilter.innerHTML = '<option value="">All Roles</option><option value="participant">Participant</option><option value="staff">Staff</option>';
+  const exportBtn = el('button',{class:'btn ghost'},'⬇️ Export');
+  const importBtn = el('button',{class:'btn ghost'},'⬆️ Import');
+  
+  header.appendChild(createBtn);
+  header.appendChild(search);
+  header.appendChild(roleFilter);
+  header.appendChild(exportBtn);
+  header.appendChild(importBtn);
+  card.appendChild(header);
+
+  let tableContainer = el('div');
+  card.appendChild(tableContainer);
+
+  function refreshTable(){
+    const q = search.value.trim().toLowerCase();
+    const role = roleFilter.value;
+    let filtered = rows.filter(u=>{
+      const matchSearch = !q || u.name.toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q);
+      const matchRole = !role || u.role === role;
+      return matchSearch && matchRole;
+    });
+    
+    tableContainer.innerHTML = '';
+    tableContainer.appendChild(buildTable(
+      ['Name','Age','Role','Email'], 
+      filtered, 
+      [
+        {label:'✏️ Edit', onClick:openEdit, class:'ghost'},
+        {label:'🗑️ Delete', onClick:(r)=>{
+          if(confirm(`Hapus user "${r.name}"?`)){
+            deleteItem('users',r.id);
+            rows = load('users');
+            showToast('User berhasil dihapus','success');
+            render();
+          }
+        }, class:'ghost'}
+      ]
+    ));
+  }
+  
+  search.oninput = refreshTable;
+  roleFilter.onchange = refreshTable;
+  refreshTable();
+
+  exportBtn.onclick = ()=>{downloadJSON('users');showToast('Data berhasil diexport','success')}
+  importBtn.onclick = ()=>importJSON('users',()=>{rows=load('users');refreshTable();showToast('Data berhasil diimport','success')});
+  createBtn.onclick = openForm;
+  container.appendChild(card);
+
+  function openForm(){
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Create New User</h3>
+      <div class="grid2">
+        <div><label>Name *</label><input name="name" placeholder="Full name" required /></div>
+        <div><label>Age *</label><input name="age" placeholder="Age" type="number" min="1" max="120" required /></div>
+      </div>
+      <div class="grid2">
+        <div><label>Email</label><input name="email" type="email" placeholder="email@example.com" /></div>
+        <div><label>Role *</label><select name="role" required><option value="participant">Participant</option><option value="staff">Staff</option></select></div>
+      </div>
+      <div class="row"><button class="btn primary">💾 Save</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    createBtn.disabled = true; 
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>{f.remove();createBtn.disabled=false}
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const form = new FormData(f);
+      const obj = {
+        id:uid('u'),
+        name:form.get('name').trim(),
+        age:parseInt(form.get('age')||0,10),
+        role:form.get('role'),
+        email:form.get('email').trim()
+      };
+      const arr = load('users'); 
+      arr.push(obj); 
+      save('users',arr); 
+      rows = arr;
+      f.remove(); 
+      createBtn.disabled=false; 
+      showToast('User berhasil ditambahkan','success');
+      refreshTable();
+    }
+  }
+  
+  function openEdit(r){
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Edit User</h3>
+      <div class="grid2">
+        <div><label>Name *</label><input name="name" placeholder="Full name" required value="${escapeHtml(r.name)}" /></div>
+        <div><label>Age *</label><input name="age" type="number" min="1" max="120" required value="${r.age}" /></div>
+      </div>
+      <div class="grid2">
+        <div><label>Email</label><input name="email" type="email" placeholder="email@example.com" value="${escapeHtml(r.email||'')}" /></div>
+        <div><label>Role *</label><select name="role" required><option value="participant" ${r.role==='participant'?'selected':''}>Participant</option><option value="staff" ${r.role==='staff'?'selected':''}>Staff</option></select></div>
+      </div>
+      <div class="row"><button class="btn primary">💾 Update</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>f.remove();
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const arr = load('users');
+      const i = arr.findIndex(x=>x.id===r.id);
+      if(i>-1){
+        arr[i].name=f.name.value.trim();
+        arr[i].age=parseInt(f.age.value||0,10);
+        arr[i].role=f.role.value;
+        arr[i].email=f.email.value.trim();
+        save('users',arr);
+        rows = arr;
+      }
+      f.remove(); 
+      showToast('User berhasil diupdate','success');
+      refreshTable();
+    }
+  }
+}
+
+// EVENTS view
+function renderEvents(container){
+  const card = el('div',{class:'card'});
+  let rows = load('events');
+  
+  const stats = el('div',{class:'stats'});
+  const upcoming = rows.filter(e=>new Date(e.date)>=new Date()).length;
+  stats.innerHTML = `
+    <div class="stat-card"><div class="label">Total Events</div><div class="value">${rows.length}</div></div>
+    <div class="stat-card"><div class="label">Upcoming</div><div class="value">${upcoming}</div></div>
+    <div class="stat-card"><div class="label">Past</div><div class="value">${rows.length-upcoming}</div></div>
+  `;
+  card.appendChild(stats);
+  
+  const header = el('div',{class:'toolbar'});
+  const createBtn = el('button',{class:'btn primary'},'➕ Create Event');
+  const search = el('input',{placeholder:'🔍 Search events...'});
+  const exportBtn = el('button',{class:'btn ghost'},'⬇️ Export');
+  const importBtn = el('button',{class:'btn ghost'},'⬆️ Import');
+  
+  header.appendChild(createBtn);
+  header.appendChild(search);
+  header.appendChild(exportBtn);
+  header.appendChild(importBtn);
+  card.appendChild(header);
+
+  let tableContainer = el('div');
+  card.appendChild(tableContainer);
+
+  function refreshTable(){
+    const q = search.value.trim().toLowerCase();
+    const filtered = rows.filter(e=>!q || e.title.toLowerCase().includes(q) || (e.desc||'').toLowerCase().includes(q));
+    
+    tableContainer.innerHTML = '';
+    tableContainer.appendChild(buildTable(
+      ['Title','Date','Venue','Description'], 
+      filtered, 
+      [
+        {label:'✏️ Edit', onClick:openEdit, class:'ghost'},
+        {label:'🗑️ Delete', onClick:(r)=>{
+          if(confirm(`Hapus event "${r.title}"?`)){
+            deleteItem('events',r.id);
+            rows = load('events');
+            showToast('Event berhasil dihapus','success');
+            render();
+          }
+        }, class:'ghost'}
+      ],
+      {
+        date: (r)=>new Date(r.date).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})
+      }
+    ));
+  }
+  
+  search.oninput = refreshTable;
+  refreshTable();
+
+  exportBtn.onclick = ()=>{downloadJSON('events');showToast('Data berhasil diexport','success')}
+  importBtn.onclick = ()=>importJSON('events',()=>{rows=load('events');refreshTable();showToast('Data berhasil diimport','success')});
+  createBtn.onclick = openForm;
+  container.appendChild(card);
+
+  function openForm(){
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Create New Event</h3>
+      <div><label>Title *</label><input name="title" placeholder="Event title" required /></div>
+      <div class="grid2">
+        <div><label>Date *</label><input name="date" type="date" required /></div>
+        <div><label>Venue</label><input name="venue" placeholder="Event location" /></div>
+      </div>
+      <div><label>Description</label><textarea name="desc" placeholder="Event description" rows="3"></textarea></div>
+      <div class="row"><button class="btn primary">💾 Save</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    createBtn.disabled = true; 
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>{f.remove();createBtn.disabled=false}
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const form = new FormData(f);
+      const obj = {
+        id:uid('e'),
+        title:form.get('title').trim(),
+        date:form.get('date'),
+        venue:form.get('venue').trim(),
+        desc:form.get('desc').trim()
+      };
+      const arr = load('events'); 
+      arr.push(obj); 
+      save('events',arr); 
+      rows = arr;
+      f.remove(); 
+      createBtn.disabled=false; 
+      showToast('Event berhasil ditambahkan','success');
+      refreshTable();
+    }
+  }
+  
+  function openEdit(r){
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Edit Event</h3>
+      <div><label>Title *</label><input name="title" placeholder="Event title" required value="${escapeHtml(r.title)}" /></div>
+      <div class="grid2">
+        <div><label>Date *</label><input name="date" type="date" required value="${r.date}" /></div>
+        <div><label>Venue</label><input name="venue" placeholder="Event location" value="${escapeHtml(r.venue||'')}" /></div>
+      </div>
+      <div><label>Description</label><textarea name="desc" placeholder="Event description" rows="3">${escapeHtml(r.desc||'')}</textarea></div>
+      <div class="row"><button class="btn primary">💾 Update</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>f.remove();
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const arr = load('events');
+      const i = arr.findIndex(x=>x.id===r.id);
+      if(i>-1){
+        arr[i].title=f.title.value.trim();
+        arr[i].date=f.date.value;
+        arr[i].venue=f.venue.value.trim();
+        arr[i].desc=f.desc.value.trim();
+        save('events',arr);
+        rows = arr;
+      }
+      f.remove(); 
+      showToast('Event berhasil diupdate','success');
+      refreshTable();
+    }
+  }
+}
+
+// COSTUMES view with stock badges
+function renderCostumes(container){
+  const card = el('div',{class:'card'});
+  let rows = load('costumes');
+  
+  const stats = el('div',{class:'stats'});
+  const totalStock = rows.reduce((sum,c)=>sum+c.stock,0);
+  const lowStock = rows.filter(c=>c.stock<=3).length;
+  stats.innerHTML = `
+    <div class="stat-card"><div class="label">Total Costumes</div><div class="value">${rows.length}</div></div>
+    <div class="stat-card"><div class="label">Total Stock</div><div class="value">${totalStock}</div></div>
+    <div class="stat-card"><div class="label">Low Stock</div><div class="value" style="color:var(--danger)">${lowStock}</div></div>
+  `;
+  card.appendChild(stats);
+  
+  const header = el('div',{class:'toolbar'});
+  const createBtn = el('button',{class:'btn primary'},'➕ Create Costume');
+  const search = el('input',{placeholder:'🔍 Search costumes...'});
+  const sizeFilter = el('select');
+  sizeFilter.innerHTML = '<option value="">All Sizes</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option>';
+  const exportBtn = el('button',{class:'btn ghost'},'⬇️ Export');
+  const importBtn = el('button',{class:'btn ghost'},'⬆️ Import');
+  
+  header.appendChild(createBtn);
+  header.appendChild(search);
+  header.appendChild(sizeFilter);
+  header.appendChild(exportBtn);
+  header.appendChild(importBtn);
+  card.appendChild(header);
+
+  let tableContainer = el('div');
+  card.appendChild(tableContainer);
+
+  function refreshTable(){
+    const q = search.value.trim().toLowerCase();
+    const size = sizeFilter.value;
+    const filtered = rows.filter(c=>{
+      const matchSearch = !q || c.name.toLowerCase().includes(q);
+      const matchSize = !size || c.size === size;
+      return matchSearch && matchSize;
+    });
+    
+    tableContainer.innerHTML = '';
+    tableContainer.appendChild(buildTable(
+      ['Name','Size','Stock','Price'], 
+      filtered, 
+      [
+        {label:'✏️ Edit', onClick:openEdit, class:'ghost'},
+        {label:'🗑️ Delete', onClick:(r)=>{
+          if(confirm(`Hapus costume "${r.name}"?`)){
+            deleteItem('costumes',r.id);
+            rows = load('costumes');
+            showToast('Costume berhasil dihapus','success');
+            render();
+          }
+        }, class:'ghost'}
+      ],
+      {
+        stock: (r)=>{
+          let badgeClass = 'high';
+          if(r.stock <= 2) badgeClass = 'low';
+          else if(r.stock <= 5) badgeClass = 'medium';
+          return `<span class="badge ${badgeClass}">${r.stock} pcs</span>`;
+        },
+        price: (r)=>'Rp ' + (r.price||0).toLocaleString('id-ID')
+      }
+    ));
+  }
+  
+  search.oninput = refreshTable;
+  sizeFilter.onchange = refreshTable;
+  refreshTable();
+
+  exportBtn.onclick = ()=>{downloadJSON('costumes');showToast('Data berhasil diexport','success')}
+  importBtn.onclick = ()=>importJSON('costumes',()=>{rows=load('costumes');refreshTable();showToast('Data berhasil diimport','success')});
+  createBtn.onclick = openForm;
+  container.appendChild(card);
+
+  function openForm(){
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Create New Costume</h3>
+      <div class="grid2">
+        <div><label>Name *</label><input name="name" placeholder="Costume name" required /></div>
+        <div><label>Size *</label><select name="size" required><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option></select></div>
+      </div>
+      <div class="grid2">
+        <div><label>Stock *</label><input name="stock" type="number" min="0" placeholder="Available stock" required /></div>
+        <div><label>Price (Rp)</label><input name="price" type="number" min="0" placeholder="Rental price" /></div>
+      </div>
+      <div class="row"><button class="btn primary">💾 Save</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    createBtn.disabled = true; 
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>{f.remove();createBtn.disabled=false}
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const form = new FormData(f);
+      const obj = {
+        id:uid('c'),
+        name:form.get('name').trim(),
+        size:form.get('size'),
+        stock:parseInt(form.get('stock')||0,10),
+        price:parseInt(form.get('price')||0,10)
+      };
+      const arr = load('costumes'); 
+      arr.push(obj); 
+      save('costumes',arr); 
+      rows = arr;
+      f.remove(); 
+      createBtn.disabled=false; 
+      showToast('Costume berhasil ditambahkan','success');
+      refreshTable();
+    }
+  }
+  
+  function openEdit(r){
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Edit Costume</h3>
+      <div class="grid2">
+        <div><label>Name *</label><input name="name" placeholder="Costume name" required value="${escapeHtml(r.name)}" /></div>
+        <div><label>Size *</label><select name="size" required><option value="S" ${r.size==='S'?'selected':''}>S</option><option value="M" ${r.size==='M'?'selected':''}>M</option><option value="L" ${r.size==='L'?'selected':''}>L</option><option value="XL" ${r.size==='XL'?'selected':''}>XL</option></select></div>
+      </div>
+      <div class="grid2">
+        <div><label>Stock *</label><input name="stock" type="number" min="0" placeholder="Available stock" required value="${r.stock}" /></div>
+        <div><label>Price (Rp)</label><input name="price" type="number" min="0" placeholder="Rental price" value="${r.price||0}" /></div>
+      </div>
+      <div class="row"><button class="btn primary">💾 Update</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>f.remove();
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const arr = load('costumes');
+      const i = arr.findIndex(x=>x.id===r.id);
+      if(i>-1){
+        arr[i].name=f.name.value.trim();
+        arr[i].size=f.size.value;
+        arr[i].stock=parseInt(f.stock.value||0,10);
+        arr[i].price=parseInt(f.price.value||0,10);
+        save('costumes',arr);
+        rows = arr;
+      }
+      f.remove(); 
+      showToast('Costume berhasil diupdate','success');
+      refreshTable();
+    }
+  }
+}
+
+// BOOKINGS view with validation
+function renderBookings(container){
+  const card = el('div',{class:'card'});
+  let rows = load('bookings');
+  const users = load('users');
+  const events = load('events');
+  const costumes = load('costumes');
+
+  const stats = el('div',{class:'stats'});
+  const confirmed = rows.filter(b=>b.status==='confirmed').length;
+  const pending = rows.filter(b=>b.status==='pending').length;
+  stats.innerHTML = `
+    <div class="stat-card"><div class="label">Total Bookings</div><div class="value">${rows.length}</div></div>
+    <div class="stat-card"><div class="label">Confirmed</div><div class="value">${confirmed}</div></div>
+    <div class="stat-card"><div class="label">Pending</div><div class="value">${pending}</div></div>
+  `;
+  card.appendChild(stats);
+
+  const header = el('div',{class:'toolbar'});
+  const createBtn = el('button',{class:'btn primary'},'➕ Create Booking');
+  const statusFilter = el('select');
+  statusFilter.innerHTML = '<option value="">All Status</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option>';
+  const exportBtn = el('button',{class:'btn ghost'},'⬇️ Export');
+  const importBtn = el('button',{class:'btn ghost'},'⬆️ Import');
+  
+  header.appendChild(createBtn);
+  header.appendChild(statusFilter);
+  header.appendChild(exportBtn);
+  header.appendChild(importBtn);
+  card.appendChild(header);
+
+  let tableContainer = el('div');
+  card.appendChild(tableContainer);
+
+  function enrich(b){
+    const user = users.find(u=>u.id===b.user_id);
+    const event = events.find(e=>e.id===b.event_id);
+    const costume = costumes.find(c=>c.id===b.costume_id);
+    return {
+      ...b,
+      user_name: user?.name||'Unknown',
+      event_title: event?.title||'Unknown',
+      costume_name: costume?.name||'Unknown'
+    }
+  }
+
+  function refreshTable(){
+    const status = statusFilter.value;
+    const filtered = rows.filter(b=>!status || b.status===status);
+    const enriched = filtered.map(enrich);
+    
+    tableContainer.innerHTML = '';
+    tableContainer.appendChild(buildTable(
+      ['User_Name','Event_Title','Costume_Name','Booking_Date','Status'], 
+      enriched, 
+      [
+        {label:'✏️ Edit', onClick:openEdit, class:'ghost'},
+        {label:'🗑️ Delete', onClick:(r)=>{
+          if(confirm('Hapus booking ini?')){
+            deleteItem('bookings',r.id);
+            rows = load('bookings');
+            showToast('Booking berhasil dihapus','success');
+            render();
+          }
+        }, class:'ghost'}
+      ],
+      {
+        status: (r)=>{
+          const colors = {confirmed:'success',pending:'warning',cancelled:'danger'};
+          return `<span class="pill ${colors[r.status]||''}">${r.status}</span>`;
+        },
+        booking_date: (r)=>r.booking_date ? new Date(r.booking_date).toLocaleDateString('id-ID') : '-'
+      }
+    ));
+  }
+  
+  statusFilter.onchange = refreshTable;
+  refreshTable();
+
+  exportBtn.onclick = ()=>{downloadJSON('bookings');showToast('Data berhasil diexport','success')}
+  importBtn.onclick = ()=>importJSON('bookings',()=>{rows=load('bookings');refreshTable();showToast('Data berhasil diimport','success')});
+  createBtn.onclick = openForm;
+  container.appendChild(card);
+
+  function openForm(){
+    if(users.length===0 || events.length===0 || costumes.length===0){
+      showToast('Harap buat Users, Events, dan Costumes terlebih dahulu','warning');
+      return;
+    }
+    
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Create New Booking</h3>
+      <div class="grid2">
+        <div><label>User *</label><select name="user_id" required>${users.map(u=>`<option value="${u.id}">${escapeHtml(u.name)}</option>`).join('')}</select></div>
+        <div><label>Event *</label><select name="event_id" required>${events.map(e=>`<option value="${e.id}">${escapeHtml(e.title)}</option>`).join('')}</select></div>
+      </div>
+      <div class="grid2">
+        <div><label>Costume *</label><select name="costume_id" required>${costumes.map(c=>`<option value="${c.id}">${escapeHtml(c.name)} (Stock: ${c.stock})</option>`).join('')}</select></div>
+        <div><label>Status *</label><select name="status" required><option value="pending">Pending</option><option value="confirmed">Confirmed</option></select></div>
+      </div>
+      <div><label>Booking Date</label><input name="booking_date" type="date" value="${new Date().toISOString().split('T')[0]}" /></div>
+      <div class="row"><button class="btn primary">💾 Save Booking</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    createBtn.disabled = true; 
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>{f.remove();createBtn.disabled=false}
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const form = new FormData(f);
+      const costumeId = form.get('costume_id');
+      const costume = costumes.find(c=>c.id===costumeId);
+      
+      if(costume && costume.stock <= 0){
+        showToast('Stock costume habis! Pilih costume lain.','error');
+        return;
+      }
+      
+      const obj = {
+        id:uid('b'),
+        user_id:form.get('user_id'),
+        event_id:form.get('event_id'),
+        costume_id:costumeId,
+        status:form.get('status'),
+        booking_date:form.get('booking_date')
+      };
+      const arr = load('bookings'); 
+      arr.push(obj); 
+      save('bookings',arr); 
+      rows = arr;
+      f.remove(); 
+      createBtn.disabled=false; 
+      showToast('Booking berhasil ditambahkan','success');
+      refreshTable();
+    }
+  }
+  
+  function openEdit(r){
+    const f = el('form');
+    f.innerHTML = `
+      <h3 style="margin-top:0">Edit Booking</h3>
+      <div class="grid2">
+        <div><label>User *</label><select name="user_id" required>${users.map(u=>`<option value="${u.id}" ${u.id===r.user_id?'selected':''}>${escapeHtml(u.name)}</option>`).join('')}</select></div>
+        <div><label>Event *</label><select name="event_id" required>${events.map(e=>`<option value="${e.id}" ${e.id===r.event_id?'selected':''}>${escapeHtml(e.title)}</option>`).join('')}</select></div>
+      </div>
+      <div class="grid2">
+        <div><label>Costume *</label><select name="costume_id" required>${costumes.map(c=>`<option value="${c.id}" ${c.id===r.costume_id?'selected':''}>${escapeHtml(c.name)} (Stock: ${c.stock})</option>`).join('')}</select></div>
+        <div><label>Status *</label><select name="status" required><option value="pending" ${r.status==='pending'?'selected':''}>Pending</option><option value="confirmed" ${r.status==='confirmed'?'selected':''}>Confirmed</option><option value="cancelled" ${r.status==='cancelled'?'selected':''}>Cancelled</option></select></div>
+      </div>
+      <div><label>Booking Date</label><input name="booking_date" type="date" value="${r.booking_date||''}" /></div>
+      <div class="row"><button class="btn primary">💾 Update Booking</button> <button type="button" class="btn ghost">✖️ Cancel</button></div>
+    `;
+    card.appendChild(f);
+    f.querySelector('button.ghost').onclick = ()=>f.remove();
+    f.onsubmit = (ev)=>{
+      ev.preventDefault();
+      const arr = load('bookings');
+      const i = arr.findIndex(x=>x.id===r.id);
+      if(i>-1){
+        arr[i].user_id=f.user_id.value;
+        arr[i].event_id=f.event_id.value;
+        arr[i].costume_id=f.costume_id.value;
+        arr[i].status=f.status.value;
+        arr[i].booking_date=f.booking_date.value;
+        save('bookings',arr);
+        rows = arr;
+      }
+      f.remove(); 
+      showToast('Booking berhasil diupdate','success');
+      refreshTable();
+    }
+  }
+}
+
+// Utility functions
+function deleteItem(res,id){
+  const arr=load(res);
+  const i=arr.findIndex(x=>x.id===id);
+  if(i>-1){arr.splice(i,1);save(res,arr)}
+}
+
+function downloadJSON(res){
+  const arr=load(res);
+  const blob=new Blob([JSON.stringify(arr,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=res+'_'+new Date().toISOString().split('T')[0]+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importJSON(res,callback){
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      try{
+        const data = JSON.parse(ev.target.result);
+        if(!Array.isArray(data)){
+          showToast('Format JSON tidak valid','error');
+          return;
+        }
+        if(confirm(`Import ${data.length} data? Data yang ada akan ditimpa.`)){
+          save(res,data);
+          if(callback) callback();
+        }
+      }catch(err){
+        showToast('Gagal membaca file JSON','error');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// Navigation handling
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  render();
+}))
+
+// Initial render
+render();
+</script>
+</body>
+</html>
